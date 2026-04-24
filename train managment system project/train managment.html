@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Train Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        background: linear-gradient(135deg, #ff6a00, #ee0979, #00c6ff);
+        background-size: 300% 300%;
+        animation: gradientBG 8s ease infinite;
+        color: white;
+    }
+
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    header {
+        text-align: center;
+        padding: 10px 20px 0;
+        font-size: 30px;
+        font-weight: bold;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.4);
+    }
+
+    .hero {
+        width: 100%;
+        height: 220px;
+        background-image: url('https://images.unsplash.com/photo-1588421357930-6cfb5d9e5d3d');
+        background-size: cover;
+        background-position: center;
+        border-bottom-left-radius: 25px;
+        border-bottom-right-radius: 25px;
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+    }
+
+    .hero-text {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 26px;
+        font-weight: 600;
+        z-index: 1;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .card {
+        background: rgba(255,255,255,0.15);
+        padding: 20px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+        backdrop-filter: blur(15px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .card img {
+        width: 100%;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        max-height: 180px;
+        object-fit: cover;
+    }
+
+    input {
+        width: calc(100% - 20px);
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        margin: 8px 0;
+        background: rgba(255,255,255,0.8);
+    }
+
+    button {
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: none;
+        margin-top: 10px;
+        background: linear-gradient(45deg, #00f260, #0575e6);
+        color: white;
+        cursor: pointer;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    th {
+        background: linear-gradient(45deg, #fc466b, #3f5efb);
+        padding: 12px;
+    }
+
+    td {
+        padding: 10px;
+        text-align: center;
+        background: rgba(255,255,255,0.1);
+    }
+
+    .result {
+        margin-top: 10px;
+        font-weight: bold;
+        font-size: 18px;
+        color: #00ffcc;
+    }
+
+    .tracker {
+        margin-top: 10px;
+        font-size: 16px;
+        color: #ffff99;
+    }
+
+</style>
+</head>
+<body>
+
+<header>🚆 Indian Train Management System</header>
+<div class="hero">
+    <div class="hero-text">Live Train Tracking + Tatkal System</div>
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <img src="https://images.unsplash.com/photo-1601193351076-4bfa9d9d7f9c" alt="Indian Train">
+        <h3>Add Train</h3>
+        <input type="text" id="trainName" placeholder="Train Name">
+        <input type="number" id="trainNumber" placeholder="Train Number">
+        <input type="time" id="arrival">
+        <input type="time" id="departure">
+        <input type="number" id="seats" placeholder="Total Seats">
+        <button onclick="addTrain()">➕ Add Train</button>
+    </div>
+
+    <div class="card">
+        <img src="https://images.unsplash.com/photo-1516908205727-40afad9449a0" alt="Indian Rail">
+        <h3>Train Schedule</h3>
+        <table id="trainTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Number</th>
+                    <th>Arrival</th>
+                    <th>Departure</th>
+                    <th>Seats</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3" alt="Indian Train Travel">
+        <h3>Check Tatkal & Track Train</h3>
+        <input type="number" id="searchNumber" placeholder="Enter Train Number">
+        <button onclick="checkSeats()">🔍 Check</button>
+        <div class="result" id="result"></div>
+        <div class="tracker" id="tracker"></div>
+    </div>
+
+</div>
+
+<script>
+    let trains = [];
+
+    function addTrain() {
+        const name = document.getElementById('trainName').value;
+        const number = document.getElementById('trainNumber').value;
+        const arrival = document.getElementById('arrival').value;
+        const departure = document.getElementById('departure').value;
+        const seats = document.getElementById('seats').value;
+
+        trains.push({
+            name,
+            number,
+            arrival,
+            departure,
+            seats: parseInt(seats),
+            booked: Math.floor(Math.random() * seats)
+        });
+
+        displayTrains();
+    }
+
+    function displayTrains() {
+        const tbody = document.querySelector('#trainTable tbody');
+        tbody.innerHTML = '';
+
+        trains.forEach(train => {
+            const row = `<tr>
+                <td>${train.name}</td>
+                <td>${train.number}</td>
+                <td>${train.arrival}</td>
+                <td>${train.departure}</td>
+                <td>${train.seats}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function checkSeats() {
+        const number = document.getElementById('searchNumber').value;
+        const result = document.getElementById('result');
+        const tracker = document.getElementById('tracker');
+
+        const train = trains.find(t => t.number == number);
+
+        if (!train) {
+            result.innerText = "❌ Train not found";
+            tracker.innerText = "";
+            return;
+        }
+
+        const available = train.seats - train.booked;
+        result.innerText = `🎟️ Tatkal Available Seats: ${available}`;
+
+        // Fake tracking logic
+        const locations = ["Delhi", "Ambala", "Ludhiana", "Jalandhar", "Amritsar"];
+        const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+
+        tracker.innerText = `📍 Current Location: ${randomLocation}`;
+    }
+</script>
+
+</body>
+</html>
